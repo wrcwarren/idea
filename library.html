@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GIS × 文案 接案資料庫</title>
+<meta name="description" content="接 GIS 與文案案子用的個人資料庫：分析方法、資料來源、成品形式與接案流程，每張卡附做法、注意事項和跟 AI 溝通的關鍵字">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0;--moss:#5f6b4e;--bark:#8a6e4b}
+@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f;--moss:#9aa883;--bark:#c4a57c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+a{color:var(--rt)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+h1,h2,h3,.path b{font-family:"Noto Serif TC","Songti TC",serif}
+h1{font-size:34px;margin:32px 0 2px}h2{font-size:21px;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.lede{color:var(--mut);margin:0 0 18px}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.path{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rust);padding:14px 16px}
+.path b{font-size:18px;color:var(--rt)}.path ul{margin:6px 0 0;padding-left:20px}.path li{margin:3px 0}
+.path button{font:inherit;background:none;border:0;padding:0;color:var(--rt);text-decoration:underline;cursor:pointer;text-align:left}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar input{flex:1 1 220px;padding:8px 12px;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
+.cnt{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.card:hover,.card:focus-visible{border-color:var(--rust);outline:none}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.05em}
+.card b{font-size:17px;font-family:"Noto Serif TC","Songti TC",serif}
+.card p{margin:0;font-size:14px;color:var(--mut)}
+.k.method{color:var(--rt)}.k.data{color:var(--moss)}.k.output{color:var(--bark)}.k.work{color:var(--mut)}
+dialog{max-width:720px;width:calc(100% - 32px);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(30,20,15,.5)}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:16px 20px 0}
+.dh h3{margin:0;font-size:24px}.dh button{font:inherit;font-size:20px;background:none;border:0;color:var(--mut);cursor:pointer}
+.db{padding:4px 20px 20px}.db h4{margin:16px 0 4px;font-size:15px;color:var(--rt)}.db p,.db li{font-size:15px}.db ol,.db ul{margin:4px 0;padding-left:22px}
+pre{background:#2b2420;color:#f3ebdd;padding:12px;overflow:auto;font-size:13px;line-height:1.5;margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:13px;border:1px solid var(--line);padding:1px 8px;background:var(--card)}
+.rel button{font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);color:var(--rt);padding:2px 10px;cursor:pointer;margin:2px 4px 2px 0}
+footer{color:var(--mut);font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>GIS × 文案 接案資料庫</h1>
+<p class="lede">接案前查方法、找資料、決定交什麼。每張卡都寫了什麼時候用、怎麼做、哪裡容易出錯，以及跟 AI 溝通時用得上的關鍵字。想不到題目時，先去 <a href="./">🎲 點子抽籤機</a> 抽一組。</p>
+
+<h2>從哪裡開始</h2>
+<div class="paths">
+ <div class="path"><b>① 從客戶的問題出發</b><ul id="p1"></ul></div>
+ <div class="path"><b>② 從手上的資料出發</b><ul id="p2"></ul></div>
+ <div class="path"><b>③ 決定要交什麼</b><ul id="p3"></ul></div>
+</div>
+
+<h2>全部卡片</h2>
+<div class="bar">
+ <input id="q" type="search" placeholder="搜尋：等時圈、選舉、授權…" aria-label="搜尋卡片">
+ <div id="chips" role="group" aria-label="分類"></div>
+ <span class="cnt" id="cnt" aria-live="polite"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p id="none" hidden>沒有符合的卡片。</p>
+
+<footer>內容為個人整理，資料來源的授權條款以各機構最新公告為準。RustGIS 指令以 0.7.0 版為準。</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><span class="k" id="dk"></span><h3 id="dt"></h3></div><button type="button" id="dx" aria-label="關閉">✕</button></div><div class="db" id="dbody"></div></dialog>
+
+<script>
+const CAT={method:'分析方法',data:'資料來源',output:'成品形式',work:'接案流程'};
+// 卡片欄位：id, c 分類, t 標題, s 一句話, when 什麼時候用, how 步驟, code RustGIS 範例, warn 注意, ai 關鍵字, rel 相關卡片
+const C=[
+{id:'buffer',c:'method',t:'環域分析',s:'畫出每個點周圍 N 公尺的範圍，數裡面有什麼。',
+ when:'「捷運站 500 公尺內有幾家超商？」「學校周邊有沒有酒吧？」這類「附近有什麼」的問題。',
+ how:['決定中心點圖層（站點、學校、據點）與半徑','距離單位用公尺，資料先轉成以公尺計算的座標系，或讓工具以大地距離計算','做環域後，用空間連結數出範圍內的點'],
+ code:`rustgis-cli run --data stations.geojson --data shops.csv \\
+ --cmd 'gp.run={"tool":"buffer","params":{"input":"stations","distance":500,"units":"Meters","dissolve":"None","output":"st500"}}' \\
+ --cmd 'gp.run={"tool":"spatialJoin","params":{"target":"st500","join":"shops","match":"Intersects","operation":"Join one to one","keepAll":"Keep all","output":"st500_count"}}'`,
+ warn:['直線距離不等於走得到的距離：河、鐵路、高架橋會擋路，給長者或兒童看的分析改用等時圈','環域互相重疊時，同一家店會被算進兩站'],
+ ai:['buffer','環域','直線距離','spatial join','Join one to one'],rel:['isochrone','sjoin']},
+{id:'isochrone',c:'method',t:'步行等時圈',s:'沿著真實路網，算出走 10、20、30 分鐘到得了的範圍。',
+ when:'長者步行圈、通學路線、店面商圈。客戶在意的是「走得到」，不是「直線多遠」。',
+ how:['取得路網（OpenStreetMap 的步行道路）','設定步行速度：一般成人約每分鐘 80 公尺，長者可用每分鐘 48 公尺左右（10 分鐘約 480 公尺）','從起點沿路網累計時間，切成 10／20／30 分鐘三圈','把三圈做成由深到淺的同色系，最近的最深'],
+ warn:['速度假設要寫在圖說裡，讓客戶知道「10 分鐘」怎麼來的','地下道、天橋、無障礙坡道在開放資料裡常常缺漏，重要的點最好實地確認'],
+ ai:['isochrone','等時圈','network analysis','步行速度','walkability'],rel:['buffer','osm','access-gap']},
+{id:'sjoin',c:'method',t:'空間連結',s:'依位置把兩份資料接起來：這個點落在哪個里、這個里裡有幾個點。',
+ when:'把店家、案件、門牌點對應到里或行政區，再做加總或比例。',
+ how:['點圖層與面圖層用同一個座標系','以「點落在面內」連結，得到每個點所屬的里','反過來以面為主做「一對一」連結，就能數出每個里有幾個點'],
+ code:`--cmd 'gp.run={"tool":"spatialJoin","params":{"target":"村里界","join":"店家","match":"Intersects","operation":"Join one to one","keepAll":"Keep all","output":"各里店家數"}}'`,
+ warn:['落在邊界線上的點可能被算兩次或漏掉，抽查幾筆','地址轉座標（地理編碼）不準時，點會落錯里'],
+ ai:['spatial join','point in polygon','空間連結','行政區彙總'],rel:['buffer','geocode','village']},
+{id:'tablejoin',c:'method',t:'屬性連結',s:'用共同欄位（里代碼、里名）把統計表接到地圖上。',
+ when:'開票結果、人口統計這類「只有表格、沒有形狀」的資料要畫成地圖時。',
+ how:['找出兩邊共同的鍵：優先用村里代碼，沒有才用「區＋里名」','先清理文字：全形半形、「台／臺」、多餘空白','連結後數一下有幾筆沒接上，一筆一筆查原因'],
+ code:`--cmd 'gp.run={"tool":"joinField","params":{"target":"村里界","targetField":"VILLNAME","joinTable":"開票","joinField":"里名","fields":"藍,綠,其他","output":"村里_開票"}}'`,
+ warn:['只用里名連結會出錯：不同區可能有同名的里','里界會調整，選舉年份和里界年份要對得上'],
+ ai:['join field','table join','屬性連結','村里代碼'],rel:['cec','village','choropleth']},
+{id:'change',c:'method',t:'兩期消長',s:'同一個單位、兩個時間點相減，畫出誰變多、誰變少。',
+ when:'選舉藍綠消長、人口增減、店家開關。比單看一期更有故事。',
+ how:['兩期都換成比例（例如得票率），不要直接相減票數','計算差值：後期減前期','用雙色發散配色，0 放在中間的中性色','標出變化最大的前幾名，寫成圖上的註解'],
+ warn:['兩期的單位要一致：里界調整過就要先對齊','投票率或總人口變化很大時，比例變化可能只是分母改變，要在說明裡交代'],
+ ai:['change detection','diverging color scale','兩期比較','swing map'],rel:['choropleth','cec','change-map']},
+{id:'choropleth',c:'method',t:'面量圖與分級',s:'依數值替每個區塊上色；怎麼分級會直接改變結論。',
+ when:'各里比例、密度、變化量。注意：要畫比例或密度，不要畫總數。',
+ how:['先決定是順序型（少→多，單色漸層）還是發散型（負→0→正，雙色）','選分級方法：等距（好解釋）、分位數（每級里數一樣多）、自然斷點（依資料分群）','分 5 級左右，圖例寫清楚每級的數值範圍'],
+ warn:['大面積的里會顯得特別重要，人口多的小里反而不顯眼','同一份資料換一種分級，圖看起來可能完全不同，報告裡要寫用了哪一種','紅綠配色對色盲讀者不友善'],
+ ai:['choropleth','classification','quantile','natural breaks','Jenks','diverging palette'],rel:['change','tablejoin']},
+{id:'density',c:'method',t:'熱點與密度',s:'把一堆點暈開成冷熱分布，看出哪裡特別集中。',
+ when:'事故、通報、店家、打卡點太多，點圖只看到一坨時。',
+ how:['決定搜尋半徑：半徑越大越平滑，越小越破碎','需要「統計上顯著的熱點」時，用 Getis-Ord Gi* 這類熱點分析，而不是只畫核密度','也可以改用六角格或里來加總，比較好比較'],
+ warn:['熱區常常只是人多的地方，必要時除以人口或交通量','半徑沒有標準答案，換兩三種看看結論穩不穩'],
+ ai:['kernel density','KDE','hotspot analysis','Getis-Ord Gi*','hexbin'],rel:['hex','sjoin']},
+{id:'hex',c:'method',t:'六角格加總',s:'把地圖切成大小一樣的六角格，每格加總點數或數值。',
+ when:'里的大小差太多不好比較時，或要跨行政區看分布時。',
+ how:['選格子大小：市區常用邊長 100～250 公尺','把點連結到格子後加總','空格要決定：顯示為 0，還是不顯示'],
+ warn:['格子太小會很破碎，太大會把差異抹平','客戶習慣用里來思考，提案時最好兩種都準備'],
+ ai:['hexbin','H3','grid aggregation','六角格'],rel:['density','choropleth']},
+{id:'access-gap',c:'method',t:'可及性落差',s:'找出「需要的人多、但服務到不了」的地方。',
+ when:'長照據點、托嬰、公園、AED 的布點建議。很適合寫給里長、社福單位、議員服務處的提案。',
+ how:['算出需求：例如各里 65 歲以上人口','算出供給：等時圈或環域內有沒有服務點','兩者疊合，標出需求高、覆蓋低的里','把結果排成前十名清單，給客戶一份能直接拿去開會的表'],
+ warn:['供給點資料不一定完整，最好請客戶或里辦公室確認','「到得了」不等於「會去用」，結論寫成「建議優先評估」較穩妥'],
+ ai:['accessibility analysis','service gap','coverage','需求供給'],rel:['isochrone','population']},
+{id:'geocode',c:'method',t:'地址轉座標',s:'把一欄地址變成經緯度，才能放上地圖。',
+ when:'客戶給的是 Excel 地址清單（門市、會員、據點）。',
+ how:['先統一地址格式：縣市、區、路段、號','批次轉換後，挑幾筆在地圖上核對位置','轉不到或位置可疑的，另外列表請客戶確認'],
+ warn:['會員或個人地址是個資：只在自己電腦處理，成品只呈現加總後的結果，不要公開單一地址','免費的地理編碼服務有次數限制與使用條款，先看清楚'],
+ ai:['geocoding','地理編碼','address matching','個資'],rel:['sjoin','license']},
+{id:'cec',c:'data',t:'中選會選舉資料庫',s:'歷屆選舉各村里、各投開票所的得票數。',
+ when:'選舉消長、政黨版圖、投票率分析。',
+ how:['到中選會選舉資料庫（db.cec.gov.tw）選年份、選舉類型、行政區','下載各村里得票明細','依候選人政黨歸類（例如泛藍、泛綠、其他），先寫清楚歸類規則'],
+ warn:['議員選區常常跨兩個行政區，要篩出你要的區','無黨籍候選人的歸類會影響結論，報告裡要說明','抽查幾個里的票數和官方頁面是否一致'],
+ ai:['election results','村里得票','vote share','中選會'],rel:['tablejoin','change','village']},
+{id:'village',c:'data',t:'村里界圖',s:'內政部發布的全國村里邊界，是各種「分里地圖」的底。',
+ when:'任何以里為單位的地圖。',
+ how:['在政府資料開放平臺搜尋「村里界圖」下載','只裁出需要的區，檔案會小很多','注意圖層的發布年份'],
+ warn:['里界會調整，要和統計資料的年份對齊','座標系通常是 TWD97 或 WGS84，疊圖前確認一致'],
+ ai:['village boundary','TWD97','EPSG:3826','EPSG:4326','村里界'],rel:['tablejoin','license']},
+{id:'population',c:'data',t:'人口統計',s:'各村里的人口數、年齡結構、戶數。',
+ when:'高齡化、需求估計、把「總數」換成「每千人」的比例。',
+ how:['內政部戶政司、各縣市民政局都有按月或按年的村里人口統計','需要年齡分層時，找「村里人口年齡結構」類的資料集','和地圖連結時用村里代碼'],
+ warn:['戶籍人口不等於實際居住人口，學區、套房多的地方差很多','不同來源的年齡分組可能不一樣'],
+ ai:['population statistics','age structure','戶籍人口','per capita'],rel:['access-gap','tablejoin']},
+{id:'osm',c:'data',t:'OpenStreetMap',s:'全球開放的地圖資料：道路、店家、設施，可以查一小塊範圍下載。',
+ when:'需要路網（等時圈）、便利商店、學校、公園等設施位置時。',
+ how:['用 Overpass API 或匯出工具，查詢指定範圍和標籤（例如 shop=convenience）','下載後抽查完整度：拿 Google 地圖對照幾個路口','成品上要標示「© OpenStreetMap contributors」'],
+ warn:['授權是 ODbL：使用時要標示來源；改作後的資料庫若對外提供，要用相同授權','台灣部分地區的店家資料不完整，重要的點要另外補'],
+ ai:['OpenStreetMap','Overpass API','ODbL','POI','路網'],rel:['isochrone','license']},
+{id:'realprice',c:'data',t:'實價登錄',s:'不動產成交的價格、面積、屋齡與大約位置。',
+ when:'房價分布、建案周邊行情、建商或代銷的市場分析。',
+ how:['從內政部不動產交易實價查詢服務網下載開放資料','地址是區段化的（例如某路某號附近），需要地理編碼時精度有限','依交易類型與用途篩選，去掉特殊交易'],
+ warn:['同一區段多筆會疊在同一點，用密度或六角格呈現較好','價格要換成單價（每坪），總價不好比較'],
+ ai:['real estate transactions','實價登錄','unit price','price map'],rel:['geocode','hex']},
+{id:'opendata',c:'data',t:'政府開放資料',s:'政府資料開放平臺和各縣市平台：交通站點、設施、統計。',
+ when:'需要公車站、YouBike 站、公園、學校、長照據點這類官方清單時。',
+ how:['先到政府資料開放平臺（data.gov.tw）搜尋，再看縣市自己的平台','看清楚更新頻率和欄位說明','記下資料集名稱與下載日期，寫進報告的資料來源'],
+ warn:['授權多為「政府資料開放授權條款－第1版」，使用時要標示來源','同一份資料可能在多個平台有不同版本，選最新的'],
+ ai:['open data','政府資料開放授權條款','資料集','API'],rel:['license','village']},
+{id:'change-map',c:'output',t:'消長對照地圖',s:'兩期並排加一張差值圖，一眼看出變化。',
+ when:'選舉、人口、店家數的前後比較。最適合放在提案或報告的第一頁。',
+ how:['左右兩張用同一套分級和配色','第三張只畫差值，用發散配色','標題直接寫結論，例如「北側三個里五年內明顯轉藍」'],
+ warn:['兩張圖的圖例範圍不同，讀者會被誤導','結論標題要有數字支撐，別寫得比資料更強'],
+ ai:['small multiples','swing map','annotated map'],rel:['change','choropleth','headline']},
+{id:'iso-map',c:'output',t:'等時圈地圖',s:'三圈由深到淺，加上關鍵設施的位置。',
+ when:'步行圈、商圈、通學圈的提案。',
+ how:['只標出和問題有關的設施（例如超商、派出所），其他不放','圈的顏色用同色系，設施用對比色','圖說寫明步行速度和資料日期'],
+ warn:['底圖太花會搶走注意力，透明度調低'],
+ ai:['isochrone map','walking catchment','map layout'],rel:['isochrone','osm']},
+{id:'deck',c:'output',t:'提案簡報',s:'用人文雜誌風格，一頁一個結論。',
+ when:'要向里長、協會、客戶當面說明時。',
+ how:['封面一句話說出最重要的發現','每頁標題就是結論，內文只放支撐它的一張圖或一個數字','最後一頁寫建議行動與下一步，加上聯絡方式'],
+ warn:['不要把所有圖都塞進去，挑三到五張最有說服力的'],
+ ai:['slide deck','one idea per slide','action title'],rel:['headline','one-pager']},
+{id:'one-pager',c:'output',t:'一頁式提案',s:'A4 一頁：問題、做法、成品樣張、時程與報價。',
+ when:'第一次接觸潛在客戶，用來寄信或當面遞交。',
+ how:['上方：客戶的問題，用他會說的話寫','中間：一張樣圖（可以用公開資料先做一張示範）','下方：做法三步驟、交付物、時程、報價範圍、聯絡方式'],
+ warn:['樣圖用的是公開資料，要註明「示範」','報價寫範圍，細節見面再談'],
+ ai:['one-pager','proposal','pitch'],rel:['quote','deck']},
+{id:'webmap',c:'output',t:'互動網頁地圖',s:'可以縮放、點選看細節的地圖，用一個網址分享。',
+ when:'資料點多、讀者想找自己家附近，或客戶要放在官網時。',
+ how:['小型專案可用 Leaflet 加 OpenStreetMap 底圖，免金鑰','資料輸出成 GeoJSON，點選時跳出該里或該點的數字','放在 GitHub Pages 就能免費上線'],
+ warn:['底圖服務有使用政策，流量大時要找可商用的圖磚來源','含個資的資料不能放上公開網站'],
+ ai:['Leaflet','MapLibre','GeoJSON','GitHub Pages','web map'],rel:['osm','license']},
+{id:'headline',c:'output',t:'一句話標題',s:'把分析結果寫成客戶會記得、會轉述的一句話。',
+ when:'每一張圖、每一頁簡報、每一封提案信的開頭。這是文案背景最能發揮的地方。',
+ how:['先寫數字：「65 歲以上的里民，有三成走不到 10 分鐘內的據點」','再寫意義：這代表什麼、誰會受影響','最後縮到 20 字以內，當成標題'],
+ warn:['標題只能說資料支撐得了的事','避免形容詞堆疊，數字和地名比形容詞有力'],
+ ai:['action title','headline','so what','data storytelling'],rel:['change-map','deck']},
+{id:'quote',c:'work',t:'報價拆解',s:'把一個案子拆成資料、分析、成品、修改四塊估時數。',
+ when:'客戶問「這個要多少錢」的時候。',
+ how:['資料整理：找資料、清理、連結，通常最花時間','分析：每種方法各估時數','成品：每張圖、簡報頁數、報告字數','修改：寫明含幾次修改，超過另計'],
+ warn:['第一次合作先做小範圍（一個區、一個主題），驗證價值再擴大','資料取得有困難的部分，報價前先講清楚'],
+ ai:['scope of work','estimate','報價單'],rel:['one-pager','deliver']},
+{id:'brief',c:'work',t:'三句話需求單',s:'動手前和客戶確認：給誰看、看完要做什麼、手上有什麼。',
+ when:'每個案子開始前。寫不出來就還不該開始做。',
+ how:['誰會看？在什麼場合看？（里民大會、議會質詢、官網）','看完之後，希望他知道、感覺或做什麼？','手上有什麼資料？還缺什麼？誰可以提供？'],
+ warn:['客戶說「做一張地圖」時，追問「這張地圖要幫你說服誰」'],
+ ai:['project brief','audience','objective'],rel:['quote','headline']},
+{id:'license',c:'work',t:'授權與來源標示',s:'每份資料都記下來源、授權與下載日期，成品上標清楚。',
+ when:'每個案子都要，尤其是會公開發表的成品。',
+ how:['建一份資料來源表：名稱、提供單位、網址、授權、下載日期','政府開放資料標示來源機關；OpenStreetMap 標示「© OpenStreetMap contributors」','別人的教材、文章、圖片沒有開放授權時，不能直接複製使用'],
+ warn:['客戶提供的資料歸客戶所有，未經同意不能放進作品集','個資只呈現加總結果'],
+ ai:['attribution','ODbL','政府資料開放授權條款','data license'],rel:['opendata','osm','portfolio']},
+{id:'deliver',c:'work',t:'交付清單',s:'結案時交出去的東西：成品、資料、說明。',
+ when:'每個案子結束前，對照一次。',
+ how:['成品：地圖 PNG／PDF、簡報、報告','資料：整理後的 CSV、GeoJSON，欄位說明','方法說明：用了哪些資料、做了哪些處理、假設是什麼（例如步行速度）','需要時附上可重跑的指令或腳本'],
+ warn:['交付前抽查數字，例如比例加總是否為 100%','檔名寫清楚日期和版本'],
+ ai:['deliverables','metadata','data dictionary','reproducible'],rel:['quote','license']},
+{id:'portfolio',c:'work',t:'作品集案例',s:'用公開資料自己做一個完整案子，當成接案的敲門磚。',
+ when:'還沒有客戶、需要讓別人看見你會做什麼時。',
+ how:['選一個在地、有話題的題目（例如自己住的區）','完整走一次：需求單 → 資料 → 分析 → 成品 → 一句話結論','放上 GitHub Pages 或個人網站，附上方法說明','把它改寫成一頁式提案，寄給可能需要的單位'],
+ warn:['只用公開資料，並標示來源','政治題材寫得中立，只陳述數字'],
+ ai:['portfolio','case study','GitHub Pages'],rel:['one-pager','license','brief']},
+];
+const PATHS={
+ p1:[['「附近有什麼？」','buffer'],['「走得到嗎？」','isochrone'],['「哪裡變了？」','change'],['「哪裡被漏掉？」','access-gap'],['「哪裡特別多？」','density']],
+ p2:[['只有地址清單','geocode'],['只有統計表格','tablejoin'],['開票結果','cec'],['需要路網或店家','osm'],['需要人口','population']],
+ p3:[['當面說明','deck'],['第一次接觸客戶','one-pager'],['要放上網站','webmap'],['一張圖說完','change-map'],['不知道怎麼下標','headline']],
+};
+const byId=Object.fromEntries(C.map(x=>[x.id,x]));
+let cat='all';
+const el=(t,p={},kids=[])=>{const e=document.createElement(t);Object.assign(e,p);e.append(...kids);return e};
+const $=id=>document.getElementById(id);
+function text(x){return [x.t,x.s,x.when,...x.how,...(x.warn||[]),...x.ai,CAT[x.c]].join(' ').toLowerCase()}
+function render(){
+ const q=$('q').value.trim().toLowerCase();
+ const list=C.filter(x=>(cat==='all'||x.c===cat)&&(!q||q.split(/\s+/).every(w=>text(x).includes(w))));
+ $('grid').replaceChildren(...list.map(x=>el('button',{type:'button',className:'card',onclick:()=>open(x.id)},[
+  el('span',{className:'k '+x.c,textContent:CAT[x.c]}),el('b',{textContent:x.t}),el('p',{textContent:x.s})])));
+ $('cnt').textContent=`${list.length} 張`;$('none').hidden=list.length>0;
+}
+function sec(h,node){return [el('h4',{textContent:h}),node]}
+function open(id){
+ const x=byId[id];if(!x)return;
+ $('dk').className='k '+x.c;$('dk').textContent=CAT[x.c];$('dt').textContent=x.t;
+ const b=[el('p',{textContent:x.s}),...sec('什麼時候用',el('p',{textContent:x.when})),...sec('怎麼做',el('ol',{},x.how.map(s=>el('li',{textContent:s}))))];
+ if(x.code)b.push(...sec('RustGIS 範例',el('pre',{},[el('code',{textContent:x.code})])));
+ if(x.warn)b.push(...sec('注意',el('ul',{},x.warn.map(s=>el('li',{textContent:s})))));
+ b.push(...sec('跟 AI 溝通的關鍵字',el('div',{className:'tags'},x.ai.map(s=>el('span',{textContent:s})))));
+ if(x.rel)b.push(...sec('相關卡片',el('div',{className:'rel'},x.rel.filter(r=>byId[r]).map(r=>el('button',{type:'button',textContent:byId[r].t,onclick:()=>open(r)})))));
+ $('dbody').replaceChildren(...b);
+ setHash('#'+id);
+ if(!$('dlg').open)$('dlg').showModal();$('dbody').scrollTop=0;
+}
+// replaceState throws on file:/data: previews; the hash is only a convenience
+function setHash(h){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}}
+$('dlg').addEventListener('close',()=>setHash(''));
+$('dx').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('chips').replaceChildren(...[['all','全部'],...Object.entries(CAT)].map(([k,v])=>{
+ const b=el('button',{type:'button',className:'chip',textContent:v,onclick:()=>{cat=k;[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));render()}});
+ b.setAttribute('aria-pressed',k==='all');return b}));
+for(const [k,items] of Object.entries(PATHS))$(k).replaceChildren(...items.map(([label,id])=>el('li',{},[el('button',{type:'button',textContent:`${label} → ${byId[id].t}`,onclick:()=>open(id)})])));
+$('q').oninput=render;
+render();
+if(location.hash.length>1)open(decodeURIComponent(location.hash.slice(1)));
+// self-check: every related card and path target exists
+console.assert(C.every(x=>(x.rel||[]).every(r=>byId[r]))&&Object.values(PATHS).flat().every(([,id])=>byId[id]),'broken card link');
+</script>
+</body>
+</html>
