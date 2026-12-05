@@ -15,6 +15,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans 
 h1,h2,.pitch{font-family:"Noto Serif TC","Songti TC",serif}
 h1{font-size:32px;margin:32px 0 4px}h2{font-size:20px;margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .lede{color:var(--mut);margin:0 0 16px}
+a{color:var(--rt)}
 button{font:inherit;cursor:pointer;border-radius:2px}
 .btn{background:var(--rust);color:#fff;border:0;padding:8px 18px;font-weight:700}
 .btn.ghost{background:transparent;color:var(--rt);border:1px solid var(--rt)}
@@ -40,7 +41,7 @@ textarea{width:100%;min-height:150px;font:14px/1.6 inherit;font-family:inherit;p
 <body>
 <main class="wrap">
 <h1>點子抽籤機</h1>
-<p class="lede">一個案子通常是「資料 → 分析 → 成品」三段，加上「為誰做、談什麼」。先抽一組，再用下面的問題把它想成一份提案。每一格都可以自己選、單獨重抽，或按 🔒 鎖住不動。</p>
+<p class="lede">一個案子通常是「資料 → 分析 → 成品」三段，加上「為誰做、談什麼」。先抽一組，再用下面的問題把它想成一份提案。每一格都可以自己選、單獨重抽，或按 🔒 鎖住不動。抽到不熟的方法或資料，到 <a href="library.html">📚 GIS × 文案 接案資料庫</a> 查做法。</p>
 <p><button class="btn" id="all" type="button">🎲 全部重抽</button> <button class="btn ghost" id="save" type="button">☆ 收藏這組</button></p>
 <div class="gen" id="gen"></div>
 <div class="pitch" id="pitch" aria-live="polite"></div>
