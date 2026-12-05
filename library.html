@@ -53,6 +53,7 @@ footer{color:var(--mut);font-size:13px;margin-top:40px}
 
 <h2>從哪裡開始</h2>
 <div class="paths">
+ <div class="path"><b>⓪ 想讓讀者有什麼感受</b><ul id="p0"></ul></div>
  <div class="path"><b>① 從客戶的問題出發</b><ul id="p1"></ul></div>
  <div class="path"><b>② 從手上的資料出發</b><ul id="p2"></ul></div>
  <div class="path"><b>③ 決定要交什麼</b><ul id="p3"></ul></div>
@@ -74,9 +75,57 @@ footer{color:var(--mut);font-size:13px;margin-top:40px}
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><span class="k" id="dk"></span><h3 id="dt"></h3></div><button type="button" id="dx" aria-label="關閉">✕</button></div><div class="db" id="dbody"></div></dialog>
 
 <script>
-const CAT={combo:'組合技',method:'分析方法',data:'資料來源',output:'成品形式',work:'接案流程'};
+const CAT={mode:'創意模式',combo:'組合技',method:'分析方法',data:'資料來源',output:'成品形式',work:'接案流程'};
 // 卡片欄位：id, c 分類, t 標題, s 一句話, when 什麼時候用, how 步驟, code RustGIS 範例, warn 注意, ai 關鍵字, rel 相關卡片
 const C=[
+{id:'mode-my-place',c:'mode',t:'讓人先找到自己家',feel:'這跟我有關',
+ s:'打開第一件事，是輸入自己的里名或地址，看見「我這裡」的數字。',
+ when:'給里民、選民、一般讀者看的成品。人對自己住的地方最有興趣，找到之後才會往下看全區。',
+ how:['首頁放一個搜尋框：輸入里名或地址','找到後地圖飛到那個里，跳出它的數字和在全區的排名','再提供「和隔壁里比」「和全區平均比」兩個按鈕'],
+ warn:['地址只在讀者的瀏覽器裡比對，不要送到伺服器或記錄下來','找不到時給清楚的提示，例如列出相近的里名'],
+ ai:['personalization','search by address','locate me','find my neighborhood'],rel:['webmap','sjoin','mode-rank']},
+{id:'mode-one-number',c:'mode',t:'一個數字說服一個人',feel:'記住了',
+ s:'整頁只放一個大數字，下面一句話說明它代表什麼。',
+ when:'簡報封面、一頁式提案、社群貼文。對象是沒時間看圖的決策者，例如議員、主管。',
+ how:['從分析結果裡挑最有衝擊力、又最站得住的一個數字','換成讀者有感的單位：「每 3 位長輩就有 1 位」比「33.4%」好記','數字下面寫一句意義，再下一行寫資料來源'],
+ warn:['挑數字不能斷章取義，要能在報告內文找到完整脈絡','比例要附分母，例如「51 個里中的 27 個」'],
+ ai:['big number','key metric','hero stat','so what'],rel:['headline','deck','one-pager']},
+{id:'mode-before-after',c:'mode',t:'前後對照',feel:'原來變了這麼多',
+ s:'把兩個時間點疊在同一個位置，讓讀者自己拉動比較。',
+ when:'選舉消長、開發前後、人口變化。變化本身就是故事時。',
+ how:['兩張圖用完全相同的範圍、分級和配色','網頁版用可以左右拖的分隔線；紙本版用左右並排加一張差值圖','在變化最大的地方加上註解'],
+ warn:['兩期資料的定義要一致，否則讀者看到的「變化」其實是資料口徑不同'],
+ ai:['before and after','swipe comparison','small multiples','change map'],rel:['change','change-map','combo-vote-swing']},
+{id:'mode-time-not-meter',c:'mode',t:'把距離說成時間',feel:'我走得到嗎',
+ s:'不說「500 公尺」，說「走路 10 分鐘」；不說「2 公里」，說「騎車 8 分鐘」。',
+ when:'步行圈、通勤、設施可及性。讀者用時間在思考生活，不是用公尺。',
+ how:['依對象選速度：成人步行、長者步行、腳踏車、公車','用路網算時間，不用直線距離','圖例直接寫「10 分鐘內」，速度假設寫在圖說'],
+ warn:['不同族群速度差很多，給長者看的圖不要用成人速度'],
+ ai:['travel time','isochrone','minutes not meters'],rel:['isochrone','iso-map','combo-elder-walk']},
+{id:'mode-guess',c:'mode',t:'讓讀者先猜',feel:'我猜錯了',
+ s:'給答案之前，先讓讀者猜一個數字或排名，再揭曉真實結果。',
+ when:'互動網頁、說明會、課堂或工作坊。讀者猜錯的那一刻，印象最深。',
+ how:['問一個大家以為自己知道答案的問題，例如「你覺得這個區有幾成長輩走得到據點？」','讓讀者拉桿或點選作答','揭曉時把他的答案和真實數字並排，再說明原因'],
+ warn:['題目要公平，不要為了讓人猜錯而故意誤導'],
+ ai:['guess first','you-draw-it','interactive reveal'],rel:['mode-one-number','webmap']},
+{id:'mode-rank',c:'mode',t:'排行與鄰里比較',feel:'我們排第幾',
+ s:'把各里排成名次，讓讀者看到自己在哪裡、和隔壁差多少。',
+ when:'里長、協會想爭取資源；媒體寫在地新聞。排名很容易被轉述。',
+ how:['選一個公平的指標：比例或每千人，不用總數','列出前十名與後十名，中間的里收在可展開的完整表格','標出讀者的里，並顯示和全區中位數的差距'],
+ warn:['差距很小時排名會誇大差異，附上實際數值','排名容易引起情緒，用詞保持中立'],
+ ai:['ranking','league table','bump chart','neighborhood comparison'],rel:['mode-my-place','choropleth','access-gap']},
+{id:'mode-count-people',c:'mode',t:'用人頭來數',feel:'這是真實的人',
+ s:'把比例畫成 100 個小人或方格：「每 100 位長輩，有 19 位走不到據點」。',
+ when:'社福、長照、教育類題材。讓數字背後的人被看見。',
+ how:['把比例換成「每 100 人」或「每 10 人」','用小人圖示或方格排成一塊，被影響的人換成強調色','旁邊寫實際人數，例如「全區約 3,200 人」'],
+ warn:['四捨五入到整數人時，在說明裡交代','圖示不要做成可愛風格，題材嚴肅時保持素雅'],
+ ai:['unit chart','pictogram','waffle chart','per 100 people'],rel:['mode-one-number','access-gap','population']},
+{id:'mode-walk-along',c:'mode',t:'帶讀者走一趟',feel:'我好像去過了',
+ s:'沿著一條路線，一站一站介紹沿路看到的東西，像帶人散步。',
+ when:'長者步行路線、通學路、老街導覽、建案周邊介紹。',
+ how:['先選一條有代表性的路線，例如從家到最近的據點','沿路挑 4～6 個停靠點：路口、店家、上坡、沒有人行道的路段','每一站一張圖或照片加一句話；網頁版可以做成往下捲動就前進'],
+ warn:['照片拍到路人和車牌要模糊處理','實地走過一次再寫，避免只看地圖寫錯'],
+ ai:['scrollytelling','route story','map tour','walkthrough'],rel:['iso-map','webmap','combo-elder-walk']},
 {id:'combo-elder-walk',c:'combo',t:'長者步行生活圈',f:'路網 + 店家與派出所 → 步行等時圈 → 分圈清單 → 等時圈地圖',case:'實作案例：士林區華興街',
  s:'以一個社區為中心，算出長者走 10／20／30 分鐘到得了哪些便利商店和派出所。',
  when:'里長、社區協會、長照單位想知道「長輩出門辦事方不方便」。也是很好的第一份作品集。',
@@ -263,20 +312,21 @@ const byId=Object.fromEntries(C.map(x=>[x.id,x]));
 let cat='all';
 const el=(t,p={},kids=[])=>{const e=document.createElement(t);Object.assign(e,p);e.append(...kids);return e};
 const $=id=>document.getElementById(id);
+PATHS.p0=C.filter(x=>x.c==='mode').map(x=>[`「${x.feel}」`,x.id]);
 PATHS.p4=C.filter(x=>x.c==='combo').map(x=>[x.case.startsWith('實作')?'✔ '+x.case.replace('實作案例：',''):'配方',x.id]);
-function text(x){return [x.t,x.s,x.f||'',x.result||'',x.when,...x.how,...(x.warn||[]),...x.ai,CAT[x.c]].join(' ').toLowerCase()}
+function text(x){return [x.t,x.s,x.f||'',x.feel||'',x.result||'',x.when,...x.how,...(x.warn||[]),...x.ai,CAT[x.c]].join(' ').toLowerCase()}
 function render(){
  const q=$('q').value.trim().toLowerCase();
  const list=C.filter(x=>(cat==='all'||x.c===cat)&&(!q||q.split(/\s+/).every(w=>text(x).includes(w))));
  $('grid').replaceChildren(...list.map(x=>el('button',{type:'button',className:'card '+x.c,onclick:()=>open(x.id)},[
-  el('span',{className:'k '+x.c,textContent:x.case?`${CAT[x.c]}・${x.case}`:CAT[x.c]}),el('b',{textContent:x.t}),...(x.f?[el('span',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s})])));
+  el('span',{className:'k '+x.c,textContent:x.case?`${CAT[x.c]}・${x.case}`:x.feel?`${CAT[x.c]}・「${x.feel}」`:CAT[x.c]}),el('b',{textContent:x.t}),...(x.f?[el('span',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s})])));
  $('cnt').textContent=`${list.length} 張`;$('none').hidden=list.length>0;
 }
 function sec(h,node){return [el('h4',{textContent:h}),node]}
 function open(id){
  const x=byId[id];if(!x)return;
  $('dk').className='k '+x.c;$('dk').textContent=CAT[x.c];$('dt').textContent=x.t;
- const b=[...(x.case?[el('p',{className:'case',textContent:x.case})]:[]),...(x.f?[el('p',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s}),...sec('什麼時候用',el('p',{textContent:x.when})),...sec('怎麼做',el('ol',{},x.how.map(s=>el('li',{textContent:s}))))];
+ const b=[...(x.feel?[el('p',{className:'f',textContent:`讀者的感受：「${x.feel}」`})]:[]),...(x.case?[el('p',{className:'case',textContent:x.case})]:[]),...(x.f?[el('p',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s}),...sec('什麼時候用',el('p',{textContent:x.when})),...sec('怎麼做',el('ol',{},x.how.map(s=>el('li',{textContent:s}))))];
  if(x.result)b.push(...sec('實作結果',el('p',{textContent:x.result})));
  if(x.code)b.push(...sec('RustGIS 範例',el('pre',{},[el('code',{textContent:x.code})])));
  if(x.warn)b.push(...sec('注意',el('ul',{},x.warn.map(s=>el('li',{textContent:s})))));
