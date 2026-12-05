@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點子抽籤機</title>
+<meta name="description" content="GIS × 文案的提案點子產生器：抽一組資料、分析、成品、題材與客戶，練習把它想成一個案子">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0}
+@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+h1,h2,.pitch{font-family:"Noto Serif TC","Songti TC",serif}
+h1{font-size:32px;margin:32px 0 4px}h2{font-size:20px;margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.lede{color:var(--mut);margin:0 0 16px}
+button{font:inherit;cursor:pointer;border-radius:2px}
+.btn{background:var(--rust);color:#fff;border:0;padding:8px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--rt);border:1px solid var(--rt)}
+.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0}
+.slot{background:var(--card);border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.slot b{font-size:14px;color:var(--rt)}
+.row{display:flex;gap:6px}.row select{flex:1;min-width:0;font:inherit;font-size:15px;padding:5px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.row button{border:1px solid var(--line);background:var(--paper);padding:2px 8px}
+.slot.lock{border-color:var(--rust);border-width:2px}
+.pitch{background:var(--card);border-left:4px solid var(--rust);padding:14px 18px;font-size:19px;line-height:1.8}
+.pitch b{color:var(--rt)}
+ol{padding-left:22px}li{margin:4px 0}
+details{background:var(--card);border:1px solid var(--line);padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;color:var(--rt)}
+textarea{width:100%;min-height:150px;font:14px/1.6 inherit;font-family:inherit;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.eds label{font-size:14px;font-weight:700;color:var(--rt)}
+.saved{list-style:none;padding:0}.saved li{background:var(--card);border:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;justify-content:space-between;align-items:start}
+.saved button{border:0;background:none;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>點子抽籤機</h1>
+<p class="lede">一個案子通常是「資料 → 分析 → 成品」三段，加上「為誰做、談什麼」。先抽一組，再用下面的問題把它想成一份提案。每一格都可以自己選、單獨重抽，或按 🔒 鎖住不動。</p>
+<p><button class="btn" id="all" type="button">🎲 全部重抽</button> <button class="btn ghost" id="save" type="button">☆ 收藏這組</button></p>
+<div class="gen" id="gen"></div>
+<div class="pitch" id="pitch" aria-live="polite"></div>
+<ol id="qs"></ol>
+
+<h2>收藏的點子</h2>
+<ul class="saved" id="saved"></ul>
+<p class="note" id="savednote"></p>
+
+<h2>改成你自己的清單</h2>
+<p class="note">一行一個項目，改完按「套用」。清單和收藏都只存在這台電腦的瀏覽器裡；換電腦或清除瀏覽資料就會不見，重要的請另外記下。</p>
+<details><summary>編輯清單</summary>
+<div class="eds" id="eds"></div>
+<p><button class="btn" id="apply" type="button">套用</button> <button class="btn ghost" id="reset" type="button">恢復預設</button></p>
+</details>
+</main>
+<script>
+const DEF={
+ data:['政府開放資料（人口、門牌、村里界）','中選會各里開票結果','OpenStreetMap 店家與設施','YouBike／公車／捷運站點','衛星影像與日照','房價實價登錄','問卷或里民訪談','手機定位或走訪軌跡','社群貼文與評論','客戶自己的會員或門市資料'],
+ method:['環域（幾百公尺內有什麼）','步行等時圈（走幾分鐘到得了）','空間連結（點落在哪個區）','熱點與密度','兩期相減看消長','可及性落差（誰被漏掉）','分群與排名','日照或陰影模擬','AI 分類與摘要','一句話洞察（文案提煉）'],
+ output:['分里面量圖','消長對照地圖','等時圈地圖','人文雜誌風簡報','一頁式提案海報','互動網頁地圖','報告 PDF','短影音腳本與分鏡','標語與文案組','里民說明會用的大圖輸出'],
+ topic:['長者步行','選舉藍綠消長','高齡化','日照與綠蔭','便利商店與治安','通勤','夜市','學區','老街與觀光','颱風與淹水','房價','流浪動物','社區據點','店面選址','公車路線'],
+ client:['里長','議員服務處','社區發展協會','長照或社福單位','建商與代銷','品牌行銷（選址、在地活動）','媒體與記者','學校或研究計畫（論文）','NGO 倡議團體','自己的作品集'],
+};
+const SL=[['topic','題材'],['client','為誰做'],['data','① 資料：從哪裡來'],['method','② 分析：中間做什麼'],['output','③ 成品：交出什麼']];
+const KEY='idea-machine-v1';
+let store;try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){store={}}
+let P=store.pools||structuredClone(DEF);let saved=store.saved||[];
+const st={},lock={};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({pools:P,saved}));return true}catch(e){return false}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const el=(t,p={},kids=[])=>{const e=document.createElement(t);Object.assign(e,p);e.append(...kids);return e};
+function draw(k){if(!lock[k])st[k]=pick(P[k])}
+function render(){
+ const g=document.getElementById('gen');g.replaceChildren();
+ SL.forEach(([k,lab])=>{
+  const sel=el('select',{onchange:()=>{st[k]=sel.value;render()}});sel.setAttribute('aria-label',lab);
+  P[k].forEach(x=>sel.append(el('option',{value:x,textContent:x,selected:x===st[k]})));
+  const re=el('button',{type:'button',textContent:'🎲',title:'重抽這一格',onclick:()=>{draw(k);render()}});
+  const lk=el('button',{type:'button',textContent:lock[k]?'🔒':'🔓',title:lock[k]?'解鎖':'鎖住這一格',onclick:()=>{lock[k]=!lock[k];render()}});
+  lk.setAttribute('aria-pressed',!!lock[k]);
+  g.append(el('div',{className:'slot'+(lock[k]?' lock':'')},[el('b',{textContent:lab}),el('div',{className:'row'},[sel,re,lk])]));
+ });
+ const {topic:t,client:c,data:d,method:m,output:o}=st;
+ const pitch=document.getElementById('pitch');pitch.replaceChildren(
+  '幫「',el('b',{textContent:c}),'」做一個關於「',el('b',{textContent:t}),'」的案子：用 ',el('b',{textContent:d}),'，經過 ',el('b',{textContent:m}),'，最後交出 ',el('b',{textContent:o}),'。');
+ const qs=[`「${c}」最想回答的問題是什麼？寫成一句他會說出口的話。`,
+  `「${d}」拿得到嗎？授權、更新頻率、最小單位（里？門牌？）是什麼？`,
+  `拿掉「${m}」，成品會不會只剩一張普通的分布圖？這一步才是你的價值。`,
+  `「${o}」打開的第一眼，要讓人記住哪一句話？先寫標題，再做圖。`,
+  `報價怎麼算？資料整理、分析、成品各要幾小時？`,
+  `按 🎲 換掉一格，這個案子會變好還是變普通？`];
+ document.getElementById('qs').replaceChildren(...qs.map(q=>el('li',{textContent:q})));
+}
+function renderSaved(){
+ const ul=document.getElementById('saved');ul.replaceChildren(...saved.map((s,i)=>el('li',{},[
+  el('span',{textContent:`${s.topic}｜${s.client}｜${s.data} → ${s.method} → ${s.output}`}),
+  el('button',{type:'button',textContent:'✕',title:'刪除',onclick:()=>{saved.splice(i,1);persist();renderSaved()}})])));
+ document.getElementById('savednote').textContent=saved.length?'':'還沒有收藏。抽到喜歡的組合，按「☆ 收藏這組」。';
+}
+function renderEds(){
+ document.getElementById('eds').replaceChildren(...SL.map(([k,lab])=>{const ta=el('textarea',{id:'ed-'+k,value:P[k].join('\n')});
+  return el('div',{},[el('label',{htmlFor:'ed-'+k,textContent:lab}),ta])}));
+}
+document.getElementById('all').onclick=()=>{SL.forEach(([k])=>draw(k));render()};
+document.getElementById('save').onclick=()=>{saved.unshift({...st});const ok=persist();renderSaved();if(!ok)document.getElementById('savednote').textContent='這個瀏覽器不允許儲存，收藏在關閉頁面後會消失。'};
+document.getElementById('apply').onclick=()=>{
+ for(const [k,lab] of SL){const v=document.getElementById('ed-'+k).value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!v.length){alert(`「${lab}」至少要有一項`);return}P[k]=v;if(!v.includes(st[k])){lock[k]=false;st[k]=pick(v)}}
+ persist();render();
+};
+document.getElementById('reset').onclick=()=>{if(!confirm('清單恢復成預設值？收藏的點子會保留。'))return;P=structuredClone(DEF);SL.forEach(([k])=>{lock[k]=false;draw(k)});persist();renderEds();render()};
+SL.forEach(([k])=>draw(k));render();renderSaved();renderEds();
+</script>
+</body>
+</html>
