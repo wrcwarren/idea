@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動態排序模擬室</title>
+<meta name="description" content="在一個虛構社群平台的動態上按讚、回覆、滑過、隱藏，看排序系統怎麼把行為變成訊號、預測與分數">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0;--moss:#5f6b4e;--bark:#8a6e4b}
+@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f;--moss:#9aa883;--bark:#c4a57c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+a{color:var(--rt)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif}
+h1{font-size:30px;margin:28px 0 2px}.lede{color:var(--mut);margin:0 0 14px;max-width:780px}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 4px}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);padding:12px 14px;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.seg button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
+.hint{font-size:12.5px;color:var(--mut);margin:0 0 6px}
+.bar{display:grid;grid-template-columns:72px 1fr 34px;gap:6px;align-items:center;font-size:13px;margin:3px 0}
+.bar i{display:block;height:8px;background:var(--sand);position:relative}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--rust)}
+.bar span:last-child{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.log{font-size:12.5px;color:var(--mut);max-height:120px;overflow:auto;margin:4px 0 0;padding-left:18px}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--rt);background:transparent;color:var(--rt);cursor:pointer}
+.post{background:var(--card);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:transform .25s}
+.post.sel{border-color:var(--rust);box-shadow:inset 4px 0 0 var(--rust)}
+.post.demote{opacity:.7}
+.ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.ph b{font-size:14px}.rank{font-family:"Noto Serif TC",serif;color:var(--rust);font-weight:700;min-width:22px}
+.tag{font-size:11.5px;padding:0 6px;border:1px solid var(--line);color:var(--mut)}
+.tag.rec{border-color:var(--rust);color:var(--rt)}
+.post p{margin:4px 0 6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{font:inherit;font-size:12.5px;padding:2px 9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.acts button:hover{border-color:var(--rust)}
+.score{font-size:12px;color:var(--mut);margin-left:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td{padding:3px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.total td{font-weight:700;border-bottom:0}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.guide ol,.guide ul{padding-left:20px;margin:4px 0}.guide li{margin:3px 0}
+.removed{font-size:12.5px;color:var(--mut);border:1px dashed var(--line);padding:6px 10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>動態排序模擬室</h1>
+<p class="lede">這是一個虛構的社群平台「島嶼」。在下面的動態上按讚、回覆、滑過或隱藏，看排序系統怎麼把你的行為變成<b>訊號</b>，算出<b>預測</b>，再合成一個<b>分數</b>決定誰排前面。模型是自己設計的教學玩具，帳號、貼文和數字全部虛構。</p>
+
+<div class="cols">
+<section aria-label="設定與訊號">
+ <div class="panel"><h2>你是誰</h2><div class="seg" id="persona"></div>
+  <h2>動態模式</h2><div class="seg" id="mode"></div><p class="hint" id="modehint"></p>
+  <h2>平台想要什麼</h2><div class="seg" id="goal"></div><p class="hint" id="goalhint"></p></div>
+ <div class="panel"><h2>你的訊號</h2><p class="hint">系統對你的估計；每個動作都會改變它。</p>
+  <h3>主題興趣</h3><div id="topicbars"></div>
+  <h3>回覆傾向</h3><div id="replybar"></div>
+  <h3>最近的動作</h3><ol class="log" id="log"></ol>
+  <p><button class="btn" type="button" id="reset">重置訊號</button></p></div>
+</section>
+
+<section aria-label="動態"><h2>你的動態</h2><p class="hint">點一則貼文，右邊會顯示它的分數怎麼算出來。</p><div id="feed" aria-live="polite"></div></section>
+
+<section aria-label="解說">
+ <div class="panel"><h2>這一則怎麼算</h2><div id="explain"><p class="hint">先點一則貼文。</p></div></div>
+ <div class="panel"><h2>同溫層曲線</h2><p class="hint">每做一個動作，記一次前 8 名裡「最大主題」和「推薦貼文」各佔幾則。</p>
+  <svg id="chart" viewBox="0 0 280 150" role="img" aria-label="同溫層曲線"></svg>
+  <div class="legend"><span><i style="background:var(--rust)"></i>最大主題</span><span><i style="background:var(--moss)"></i>推薦貼文</span></div></div>
+</section>
+</div>
+
+<div class="panel guide" style="margin-top:8px">
+<h2>課堂玩法（約 10 分鐘）</h2>
+<ol>
+ <li>先別動手，猜猜看：「棒球迷」打開動態，第一名會是哪一則？點開它，看分數從哪裡來。</li>
+ <li>挑一個你本來沒興趣的主題，連續按讚 5 則，看左邊的主題興趣和右邊的曲線怎麼變。</li>
+ <li>什麼都不按、一直「滑過」同一個主題，它會慢慢沉下去嗎？</li>
+ <li>換成「新帳號」：系統對你一無所知時，只能靠什麼排序？</li>
+ <li>切到「只看追蹤」：同一批貼文，推薦內容消失，排序改成按時間。</li>
+ <li>不做任何動作，只把「平台想要什麼」從「互動」切到「停留」：前幾名換了嗎？排序不只看你，也看平台的目標。</li>
+</ol>
+<h2 style="margin-top:12px">這個模型在哪裡會錯</h2>
+<ul>
+ <li>真實平台會用數十到上百個訊號、多個機器學習模型，而且權重不公開。這裡只有 4 個主題、8 個作者、1 個回覆傾向、4 項預測，公式是自己定的。</li>
+ <li>效果被刻意放大：這裡按一次讚，興趣就明顯上升；真實系統裡單一動作的影響小得多。</li>
+ <li>這裡沒有時間衰減，也沒有「其他人的行為」：真實排序會參考大量使用者的互動。</li>
+ <li>同溫層曲線是這個玩具模型的輸出，只示範機制，不能當成任何真實平台會造成同溫層的證據。</li>
+</ul>
+<p class="hint">想延伸閱讀：各大平台多半在自己的透明度或說明頁面，公開了排序會參考哪些類型的訊號，可以拿來和這個模型對照。</p>
+<p><a href="library.html">← 回接案資料庫</a>　<a href="./">🎲 點子抽籤機</a></p>
+</div>
+</main>
+
+<script>
+const TOPICS={base:'棒球',food:'料理',news:'時事',trip:'旅遊'};
+const AUTH={a1:'外野看台阿凱',a2:'九局下半',a3:'小廚房日記',a4:'市場阿姨',a5:'早報整理君',a6:'議題放大鏡',a7:'背包客小魚',a8:'週末走山路'};
+// p: 貼文本身的熱度 0–1；r: 引發回覆的程度；len: 讀完要多久 0–1；b: 擦邊（降權）；v: 違規（移除）；age: 幾小時前
+const POSTS=[
+ {id:1,a:'a1',t:'base',p:.8,r:.5,len:.3,age:2,x:'九局下半兩出局滿壘，代打一棒逆轉，看台整個炸開。'},
+ {id:2,a:'a2',t:'base',p:.6,r:.7,len:.7,age:5,x:'整理了本季各隊牛棚的數據，第三名的隊伍其實被低估了（長文）。'},
+ {id:3,a:'a1',t:'base',p:.4,r:.3,len:.2,age:9,x:'今天球場的雞排漲價了，大家還吃得下去嗎？'},
+ {id:4,a:'a3',t:'food',p:.7,r:.4,len:.6,age:1,x:'十分鐘做好的番茄炒蛋，關鍵是蛋先起鍋。'},
+ {id:5,a:'a4',t:'food',p:.5,r:.6,len:.3,age:4,x:'市場今天高麗菜一顆多少？我這邊漲到快兩倍。'},
+ {id:6,a:'a3',t:'food',p:.3,r:.2,len:.8,age:12,x:'從醃料到火候，紅燒肉完整步驟（附失敗紀錄）。'},
+ {id:7,a:'a5',t:'news',p:.7,r:.5,len:.5,age:1,x:'早上三則新聞重點：颱風動態、油價、捷運延誤。'},
+ {id:8,a:'a6',t:'news',p:.9,r:.9,len:.4,age:3,b:true,x:'這個政策根本是在騙你！看完你一定會生氣（標題黨，擦邊內容）。'},
+ {id:9,a:'a5',t:'news',p:.4,r:.3,len:.7,age:8,x:'一張圖看懂今年預算花在哪裡。'},
+ {id:10,a:'a7',t:'trip',p:.6,r:.3,len:.5,age:2,x:'台東清晨的海，五點起床完全值得。'},
+ {id:11,a:'a8',t:'trip',p:.5,r:.4,len:.6,age:6,x:'新手也能走的郊山步道三條，附坡度和廁所位置。'},
+ {id:12,a:'a7',t:'trip',p:.3,r:.2,len:.3,age:14,x:'機場轉機的小技巧，省下兩小時。'},
+ {id:13,a:'a2',t:'base',p:.5,r:.6,len:.4,age:7,x:'明天先發投手預測，留言猜比分。'},
+ {id:14,a:'a4',t:'food',p:.6,r:.7,len:.2,age:2,x:'夜市哪一攤蚵仔煎最好吃？吵起來。'},
+ {id:15,a:'a8',t:'trip',p:.4,r:.3,len:.4,age:10,x:'雨天在山屋煮泡麵的幸福。'},
+ {id:16,a:'a6',t:'news',p:.5,r:.8,len:.5,age:5,x:'對最近的爭議，我整理了正反雙方的說法。'},
+ {id:17,a:'a5',t:'news',p:.8,r:.4,len:.2,age:1,v:true,x:'（違規內容：散布未經證實的詐騙連結）'},
+];
+const PERSONAS={
+ fan:{n:'棒球迷',topic:{base:.8,food:.3,news:.3,trip:.2},follow:['a1','a2','a5'],reply:.5},
+ cook:{n:'美食控',topic:{base:.1,food:.8,news:.3,trip:.4},follow:['a3','a4'],reply:.3},
+ fresh:{n:'新帳號',topic:{base:0,food:0,news:0,trip:0},follow:[],reply:.2},
+};
+const MODES={rec:['追蹤＋推薦','追蹤帳號的貼文混入推薦貼文，依分數排序'],follow:['只看追蹤','只有追蹤帳號的貼文，依時間排序，不計分數']};
+// 各預測的權重：平台的目標決定哪一種行為比較值錢
+const GOALS={
+ engage:['互動優先',{like:1,reply:1.6,dwell:.4,hide:1.5},'讚和回覆最值錢：容易引發留言的貼文會往上'],
+ dwell:['停留優先',{like:.5,reply:.4,dwell:1.8,hide:1.5},'看得越久越值錢：長文、步驟文會往上'],
+ balance:['平衡',{like:1,reply:1,dwell:1,hide:2.5},'各項平均，並且更重視「別讓人想隱藏」'],
+};
+const PRED={like:'按讚機率',reply:'回覆機率',dwell:'停留時間',hide:'隱藏機率'};
+let S;
+const clamp=v=>Math.max(0,Math.min(1,v));
+const sig=x=>1/(1+Math.exp(-x));
+function fresh(pk){const P=PERSONAS[pk];return{persona:pk,mode:S?.mode||'rec',goal:S?.goal||'engage',topic:{...P.topic},author:Object.fromEntries(Object.keys(AUTH).map(a=>[a,P.follow.includes(a)?.5:0])),follow:new Set(P.follow),reply:P.reply,hidden:new Set(),log:[],hist:[],sel:null}}
+function predict(post){
+ const ti=S.topic[post.t],ai=S.author[post.a];
+ const like=sig(-2+2.6*ti+1.6*ai+1.4*post.p);
+ const reply=sig(-3+2.2*S.reply+1.8*post.r+1.2*ai+ti);
+ const dwell=sig(-2+2*ti+2*post.len+.6*ai);
+ const hide=sig(-1.2-3*ti-1.5*ai+(post.b?1.8:0));
+ return{like,reply,dwell,hide};
+}
+function score(post){
+ const pr=predict(post),w=GOALS[S.goal][1];
+ const parts={like:w.like*pr.like,reply:w.reply*pr.reply,dwell:w.dwell*pr.dwell,hide:-w.hide*pr.hide};
+ let total=parts.like+parts.reply+parts.dwell+parts.hide;
+ const fresh=.15*Math.max(0,1-post.age/24);
+ total+=fresh;
+ const demote=post.b?.5:1;
+ return{pr,parts,fresh,demote,total:total*demote};
+}
+function ranked(){
+ let list=POSTS.filter(p=>!p.v&&!S.hidden.has(p.id));
+ if(S.mode==='follow')return list.filter(p=>S.follow.has(p.a)).sort((a,b)=>a.age-b.age).map(p=>({p,s:null}));
+ return list.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total);
+}
+const el=(t,props={},kids=[])=>{const e=document.createElement(t);Object.assign(e,props);e.append(...kids);return e};
+const $=id=>document.getElementById(id);
+function act(post,kind){
+ const T=post.t,A=post.a,d={like:[.16,.15,0],reply:[.12,.2,.06],skip:[-.06,-.03,-.01],hide:[-.2,-.4,0]}[kind];
+ S.topic[T]=clamp(S.topic[T]+d[0]);S.author[A]=clamp(S.author[A]+d[1]);S.reply=clamp(S.reply+d[2]);
+ if(kind==='hide')S.hidden.add(post.id);
+ const label={like:'按讚',reply:'回覆',skip:'滑過',hide:'隱藏'}[kind];
+ S.log.unshift(`${label}「${AUTH[A]}」的${TOPICS[T]}貼文`);S.log=S.log.slice(0,12);
+ S.sel=kind==='hide'?null:post.id;record();render();
+}
+function record(){
+ const top=ranked().slice(0,8);if(!top.length){S.hist.push([0,0]);return}
+ const cnt={};top.forEach(({p})=>cnt[p.t]=(cnt[p.t]||0)+1);
+ S.hist.push([Math.max(...Object.values(cnt)),top.filter(({p})=>!S.follow.has(p.a)).length]);
+ S.hist=S.hist.slice(-30);
+}
+function seg(id,obj,key,hintId){
+ $(id).replaceChildren(...Object.entries(obj).map(([k,v])=>{const b=el('button',{type:'button',textContent:Array.isArray(v)?v[0]:v.n,onclick:()=>{
+  if(key==='persona'){S=fresh(k);record()}else{S[key]=k;record()}render()}});b.setAttribute('aria-pressed',S[key]===k);return b}));
+ if(hintId)$(hintId).textContent=obj[S[key]][obj===GOALS?2:1];
+}
+function bars(node,entries){node.replaceChildren(...entries.map(([n,v])=>el('div',{className:'bar'},[el('span',{textContent:n}),el('i',{},[Object.assign(el('b'),{style:`width:${v*100}%`})]),el('span',{textContent:v.toFixed(2)})])))}
+const f2=v=>(v>=0?'+':'')+v.toFixed(2);
+function explain(){
+ const post=POSTS.find(p=>p.id===S.sel);const box=$('explain');
+ if(!post){box.replaceChildren(el('p',{className:'hint',textContent:'先點一則貼文。'}));return}
+ if(S.mode==='follow'){box.replaceChildren(el('p',{textContent:`只看追蹤模式不計分：這一則是 ${post.age} 小時前發的，依時間排在這裡。`}));return}
+ const s=score(post),w=GOALS[S.goal][1];
+ const rows=Object.keys(PRED).map(k=>el('tr',{},[el('td',{textContent:PRED[k]}),el('td',{textContent:`${(s.pr[k]*100).toFixed(0)}% × ${k==='hide'?'−':''}${w[k]}`}),el('td',{textContent:f2(s.parts[k])})]));
+ rows.push(el('tr',{},[el('td',{textContent:'新鮮度'}),el('td',{textContent:`${post.age} 小時前`}),el('td',{textContent:f2(s.fresh)})]));
+ if(post.b)rows.push(el('tr',{},[el('td',{textContent:'擦邊內容降權'}),el('td',{textContent:'× 0.5'}),el('td',{textContent:''})]));
+ rows.push(el('tr',{className:'total'},[el('td',{textContent:'總分'}),el('td'),el('td',{textContent:s.total.toFixed(2)})]));
+ const why=`你對「${TOPICS[post.t]}」的興趣是 ${S.topic[post.t].toFixed(2)}，對「${AUTH[post.a]}」的親近度是 ${S.author[post.a].toFixed(2)}${S.follow.has(post.a)?'（有追蹤）':'（沒追蹤，這是推薦貼文）'}。`;
+ box.replaceChildren(el('p',{textContent:`「${AUTH[post.a]}」的${TOPICS[post.t]}貼文`}),el('table',{},rows),el('p',{className:'hint',textContent:why}));
+}
+function chart(){
+ const H=S.hist,W=280,Ht=150,pad=24,svg=$('chart'),ns='http://www.w3.org/2000/svg';
+ const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const x=i=>pad+(H.length<2?0:i*(W-pad-8)/(H.length-1)),y=v=>Ht-pad-v*(Ht-pad-10)/8;
+ const kids=[mk('line',{x1:pad,y1:y(0),x2:W-8,y2:y(0),stroke:'currentColor','stroke-opacity':.3})];
+ [0,4,8].forEach(v=>{const t=mk('text',{x:pad-6,y:y(v)+4,'text-anchor':'end','font-size':10,fill:'currentColor','fill-opacity':.6});t.textContent=v;kids.push(t)});
+ [[0,'var(--rust)'],[1,'var(--moss)']].forEach(([k,c])=>{if(!H.length)return;kids.push(mk('polyline',{points:H.map((h,i)=>`${x(i)},${y(h[k])}`).join(' '),fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round'}))});
+ const t=mk('text',{x:W-8,y:Ht-6,'text-anchor':'end','font-size':10,fill:'currentColor','fill-opacity':.6});t.textContent=`動作次數 →（共 ${Math.max(0,H.length-1)} 次）`;kids.push(t);
+ svg.style.color='var(--ink)';svg.replaceChildren(...kids);
+}
+function render(){
+ seg('persona',PERSONAS,'persona');seg('mode',MODES,'mode','modehint');seg('goal',GOALS,'goal','goalhint');
+ bars($('topicbars'),Object.entries(TOPICS).map(([k,n])=>[n,S.topic[k]]));bars($('replybar'),[['回覆',S.reply]]);
+ $('log').replaceChildren(...(S.log.length?S.log:['還沒有動作']).map(s=>el('li',{textContent:s})));
+ const list=ranked();
+ const cards=list.map(({p,s},i)=>{
+  const rec=!S.follow.has(p.a);
+  const head=el('div',{className:'ph'},[el('span',{className:'rank',textContent:i+1}),el('b',{textContent:AUTH[p.a]}),el('span',{className:'tag',textContent:TOPICS[p.t]}),...(rec?[el('span',{className:'tag rec',textContent:'推薦'})]:[]),...(p.b?[el('span',{className:'tag',textContent:'擦邊・降權'})]:[]),el('span',{className:'score',textContent:s?`分數 ${s.total.toFixed(2)}`:`${p.age} 小時前`})]);
+  const btn=(k,l)=>el('button',{type:'button',textContent:l,onclick:e=>{e.stopPropagation();act(p,k)}});
+  const card=el('article',{className:'post'+(S.sel===p.id?' sel':'')+(p.b?' demote':''),tabIndex:0,onclick:()=>{S.sel=p.id;render()},onkeydown:e=>{if(e.key==='Enter'){S.sel=p.id;render()}}},[head,el('p',{textContent:p.x}),el('div',{className:'acts'},[btn('like','♥ 讚'),btn('reply','↩ 回覆'),btn('skip','↓ 滑過'),btn('hide','✕ 隱藏')])]);
+  card.setAttribute('aria-label',`第 ${i+1} 名，${AUTH[p.a]}，${TOPICS[p.t]}`);return card});
+ if(S.mode==='rec')cards.push(el('p',{className:'removed',textContent:'有 1 則違規貼文在排序前就被移除，不會出現在任何人的動態。'}));
+ if(!list.length)cards.unshift(el('p',{className:'hint',textContent:S.mode==='follow'?'你還沒有追蹤任何帳號，所以動態是空的。這就是新帳號只看追蹤時的樣子。':'沒有貼文了，按「重置訊號」重來。'}));
+ $('feed').replaceChildren(...cards);explain();chart();
+}
+$('reset').onclick=()=>{S=fresh(S.persona);record();render()};
+S=fresh('fan');record();render();
+// self-check: 違規貼文永遠不出現；擦邊貼文的分數被減半；只看追蹤模式不含推薦
+console.assert(!ranked().some(({p})=>p.v),'violating post shown');
+console.assert(POSTS.filter(p=>p.b).every(p=>score(p).demote===.5),'borderline not demoted');
+S.mode='follow';console.assert(ranked().every(({p})=>S.follow.has(p.a)),'follow mode shows recommendations');S.mode='rec';
+</script>
+</body>
+</html>
