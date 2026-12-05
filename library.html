@@ -31,6 +31,9 @@ h1{font-size:34px;margin:32px 0 2px}h2{font-size:21px;margin:36px 0 10px;padding
 .card .k{font-size:12px;font-weight:700;letter-spacing:.05em}
 .card b{font-size:17px;font-family:"Noto Serif TC","Songti TC",serif}
 .card p{margin:0;font-size:14px;color:var(--mut)}
+.k.combo{color:var(--rust)}.card.combo{border-left:4px solid var(--rust)}
+.f{font-size:13px;color:var(--rt);font-weight:700;line-height:1.5}
+.case{font-size:13px;color:var(--mut)}
 .k.method{color:var(--rt)}.k.data{color:var(--moss)}.k.output{color:var(--bark)}.k.work{color:var(--mut)}
 dialog{max-width:720px;width:calc(100% - 32px);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0}
 dialog::backdrop{background:rgba(30,20,15,.5)}
@@ -53,6 +56,7 @@ footer{color:var(--mut);font-size:13px;margin-top:40px}
  <div class="path"><b>① 從客戶的問題出發</b><ul id="p1"></ul></div>
  <div class="path"><b>② 從手上的資料出發</b><ul id="p2"></ul></div>
  <div class="path"><b>③ 決定要交什麼</b><ul id="p3"></ul></div>
+ <div class="path"><b>④ 照著配方做</b><ul id="p4"></ul></div>
 </div>
 
 <h2>全部卡片</h2>
@@ -70,9 +74,45 @@ footer{color:var(--mut);font-size:13px;margin-top:40px}
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><span class="k" id="dk"></span><h3 id="dt"></h3></div><button type="button" id="dx" aria-label="關閉">✕</button></div><div class="db" id="dbody"></div></dialog>
 
 <script>
-const CAT={method:'分析方法',data:'資料來源',output:'成品形式',work:'接案流程'};
+const CAT={combo:'組合技',method:'分析方法',data:'資料來源',output:'成品形式',work:'接案流程'};
 // 卡片欄位：id, c 分類, t 標題, s 一句話, when 什麼時候用, how 步驟, code RustGIS 範例, warn 注意, ai 關鍵字, rel 相關卡片
 const C=[
+{id:'combo-elder-walk',c:'combo',t:'長者步行生活圈',f:'路網 + 店家與派出所 → 步行等時圈 → 分圈清單 → 等時圈地圖',case:'實作案例：士林區華興街',
+ s:'以一個社區為中心，算出長者走 10／20／30 分鐘到得了哪些便利商店和派出所。',
+ when:'里長、社區協會、長照單位想知道「長輩出門辦事方不方便」。也是很好的第一份作品集。',
+ how:['決定中心點（例如里辦公處、社區據點），用地址轉座標定位','從 OpenStreetMap 取步行路網，以長者速度（每分鐘約 48 公尺）算出三圈等時圈','把便利商店、派出所等設施連結到所在的圈，做成「幾分鐘內有幾家」的清單','出一張 A4 橫式等時圈地圖，附上設施清單 CSV'],
+ result:'華興街的結果：10 分鐘內有 14 家便利商店，派出所最近也要走約 20 分鐘；可達範圍涵蓋 15 個里。這種「生活機能近、求助點遠」的對比，正好可以寫成一句話標題。',
+ code:`# 給設施加上所在圈別，再上色、出圖（節錄自 isomap.sh）
+--cmd 'gp.run={"tool":"joinField","params":{"target":"便利商店","targetField":"pid","joinTable":"band","joinField":"pid","fields":"band","output":"便利商店b"}}' \\
+--cmd 'layer.symbology={"layer":"步行範圍","type":"unique","field":"minutes"}' \\
+--cmd 'layout.new={"name":"步行範圍","page":"a4","orientation":"landscape","template":"map"}'`,
+ warn:['步行速度是假設值，圖說要寫清楚','開放資料的店家可能不完整，交付前請里辦公室確認'],
+ ai:['isochrone','walking catchment','elderly walkability','步行生活圈'],rel:['isochrone','geocode','osm','iso-map','headline']},
+{id:'combo-vote-swing',c:'combo',t:'選舉藍綠消長',f:'開票結果 + 村里界 → 屬性連結 → 兩期相減 → 消長對照地圖',case:'實作案例：士林區 2018→2022',
+ s:'把兩屆各里得票換成藍、綠、其他的比例，畫出每個里往哪邊移動、移動多少。',
+ when:'議員服務處、媒體、政治學研究。選後一兩週內需求最高。',
+ how:['先寫下歸類規則（泛藍、泛綠、其他）與依據，例如依候選人當屆登記的政黨','從中選會下載兩屆各里得票，用村里代碼或「區＋里名」接上里界','算各里比例與「藍綠差」，再用後期減前期得到變化量','出兩期對照圖（同一套分級）和一張消長圖（發散配色），加一張全區趨勢圖'],
+ result:'士林的結果：市長選舉 51 個里全部往綠移動 10～22 個百分點，藍領先的里從 46 個減到 27 個；議員選舉則是藍綠都被第三勢力分走，社子島兩個里反而往藍移動。數字與中選會各里有效票逐筆核對一致。',
+ warn:['政治題材只陳述數字，不下立場判斷','無黨籍與小黨的歸類會改變結論，一定要寫在報告開頭','里界版本要和選舉年份對得上'],
+ ai:['swing map','vote share','diverging palette','small multiples'],rel:['cec','village','tablejoin','change','change-map']},
+{id:'combo-care-gap',c:'combo',t:'長照據點補位建議',f:'高齡人口 + 現有據點 → 等時圈覆蓋 → 可及性落差排名 → 一頁式提案',case:'配方（尚未實作）',
+ s:'找出長輩多、但走路到不了據點的里，排出優先補位的前十名。',
+ when:'社福單位、長照業者、議員服務處要爭取資源或決定新據點位置。',
+ how:['取得各里 65 歲以上人口','整理現有長照據點清單，地址轉座標','以每個據點畫步行等時圈，算出每個里有多少比例落在 10 分鐘內','需求（高齡人口）高、覆蓋低的里排前面，做成表格與地圖'],
+ warn:['據點清單要向主管機關或客戶確認是否最新','結論寫「建議優先評估」，不要寫成「應該設在這裡」'],
+ ai:['service coverage','accessibility gap','location-allocation'],rel:['population','geocode','isochrone','access-gap','one-pager']},
+{id:'combo-site-pick',c:'combo',t:'店面選址快篩',f:'競品與人流點 + 人口 → 環域或六角格加總 → 評分排名 → 提案簡報',case:'配方（尚未實作）',
+ s:'用公開資料快速比較幾個候選地點：周邊人口、競品、交通。',
+ when:'品牌要開快閃店、門市或擺攤，想在看點之前先縮小範圍。',
+ how:['列出 3～5 個候選地點','從 OpenStreetMap 或開放資料抓競品、捷運與 YouBike 站點','以每個地點畫 300～500 公尺環域，數競品數、站點數，再接上所在里的人口','把各項指標標準化後加權成總分，權重跟客戶一起決定'],
+ warn:['權重是主觀決定，報告裡要列出來讓客戶調整','公開資料看不到實際人流，最後一定要實地觀察'],
+ ai:['site selection','trade area','weighted scoring','競品分析'],rel:['buffer','hex','osm','opendata','deck']},
+{id:'combo-price-transit',c:'combo',t:'房價與捷運距離',f:'實價登錄 + 捷運站 → 環域分圈 → 各圈單價比較 → 面量或圈層圖',case:'配方（尚未實作）',
+ s:'比較離捷運站 300、600、900 公尺內的成交單價，看「靠站溢價」有多少。',
+ when:'建商、代銷做市場分析；也適合寫成媒體或部落格的數據文章。',
+ how:['下載實價登錄，篩出住宅、一般交易，換算每坪單價','以捷運站畫多個距離圈','把成交點連結到所在的圈，算各圈中位數單價','用圈層圖或長條圖呈現，再挑一兩個站做個案比較'],
+ warn:['用中位數，不要用平均數，避免少數豪宅拉高','實價登錄的位置是區段化的，近距離的圈誤差較大'],
+ ai:['real estate premium','transit proximity','median unit price','distance bands'],rel:['realprice','buffer','sjoin','choropleth']},
 {id:'buffer',c:'method',t:'環域分析',s:'畫出每個點周圍 N 公尺的範圍，數裡面有什麼。',
  when:'「捷運站 500 公尺內有幾家超商？」「學校周邊有沒有酒吧？」這類「附近有什麼」的問題。',
  how:['決定中心點圖層（站點、學校、據點）與半徑','距離單位用公尺，資料先轉成以公尺計算的座標系，或讓工具以大地距離計算','做環域後，用空間連結數出範圍內的點'],
@@ -223,19 +263,21 @@ const byId=Object.fromEntries(C.map(x=>[x.id,x]));
 let cat='all';
 const el=(t,p={},kids=[])=>{const e=document.createElement(t);Object.assign(e,p);e.append(...kids);return e};
 const $=id=>document.getElementById(id);
-function text(x){return [x.t,x.s,x.when,...x.how,...(x.warn||[]),...x.ai,CAT[x.c]].join(' ').toLowerCase()}
+PATHS.p4=C.filter(x=>x.c==='combo').map(x=>[x.case.startsWith('實作')?'✔ '+x.case.replace('實作案例：',''):'配方',x.id]);
+function text(x){return [x.t,x.s,x.f||'',x.result||'',x.when,...x.how,...(x.warn||[]),...x.ai,CAT[x.c]].join(' ').toLowerCase()}
 function render(){
  const q=$('q').value.trim().toLowerCase();
  const list=C.filter(x=>(cat==='all'||x.c===cat)&&(!q||q.split(/\s+/).every(w=>text(x).includes(w))));
- $('grid').replaceChildren(...list.map(x=>el('button',{type:'button',className:'card',onclick:()=>open(x.id)},[
-  el('span',{className:'k '+x.c,textContent:CAT[x.c]}),el('b',{textContent:x.t}),el('p',{textContent:x.s})])));
+ $('grid').replaceChildren(...list.map(x=>el('button',{type:'button',className:'card '+x.c,onclick:()=>open(x.id)},[
+  el('span',{className:'k '+x.c,textContent:x.case?`${CAT[x.c]}・${x.case}`:CAT[x.c]}),el('b',{textContent:x.t}),...(x.f?[el('span',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s})])));
  $('cnt').textContent=`${list.length} 張`;$('none').hidden=list.length>0;
 }
 function sec(h,node){return [el('h4',{textContent:h}),node]}
 function open(id){
  const x=byId[id];if(!x)return;
  $('dk').className='k '+x.c;$('dk').textContent=CAT[x.c];$('dt').textContent=x.t;
- const b=[el('p',{textContent:x.s}),...sec('什麼時候用',el('p',{textContent:x.when})),...sec('怎麼做',el('ol',{},x.how.map(s=>el('li',{textContent:s}))))];
+ const b=[...(x.case?[el('p',{className:'case',textContent:x.case})]:[]),...(x.f?[el('p',{className:'f',textContent:x.f})]:[]),el('p',{textContent:x.s}),...sec('什麼時候用',el('p',{textContent:x.when})),...sec('怎麼做',el('ol',{},x.how.map(s=>el('li',{textContent:s}))))];
+ if(x.result)b.push(...sec('實作結果',el('p',{textContent:x.result})));
  if(x.code)b.push(...sec('RustGIS 範例',el('pre',{},[el('code',{textContent:x.code})])));
  if(x.warn)b.push(...sec('注意',el('ul',{},x.warn.map(s=>el('li',{textContent:s})))));
  b.push(...sec('跟 AI 溝通的關鍵字',el('div',{className:'tags'},x.ai.map(s=>el('span',{textContent:s})))));
