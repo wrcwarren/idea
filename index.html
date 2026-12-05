@@ -6,43 +6,61 @@
 <title>點子抽籤機</title>
 <meta name="description" content="GIS × 文案的提案點子產生器：抽一組資料、分析、成品、題材與客戶，練習把它想成一個案子">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
 <style>
-:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0}
-@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f}}
+:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0;--moss:#5f6b4e;--bark:#8a6e4b;--hi:#efe3cc}
+@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f;--moss:#9aa883;--bark:#c4a57c;--hi:#342b26}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
-h1,h2,.pitch{font-family:"Noto Serif TC","Songti TC",serif}
-h1{font-size:32px;margin:32px 0 4px}h2{font-size:20px;margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
-.lede{color:var(--mut);margin:0 0 16px}
-a{color:var(--rt)}
-button{font:inherit;cursor:pointer;border-radius:2px}
-.btn{background:var(--rust);color:#fff;border:0;padding:8px 18px;font-weight:700}
-.btn.ghost{background:transparent;color:var(--rt);border:1px solid var(--rt)}
-.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0}
-.slot{background:var(--card);border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.slot b{font-size:14px;color:var(--rt)}
-.row{display:flex;gap:6px}.row select{flex:1;min-width:0;font:inherit;font-size:15px;padding:5px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
-.row button{border:1px solid var(--line);background:var(--paper);padding:2px 8px}
-.slot.lock{border-color:var(--rust);border-width:2px}
-.pitch{background:var(--card);border-left:4px solid var(--rust);padding:14px 18px;font-size:19px;line-height:1.8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--rt);text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700;letter-spacing:.01em}
+.site{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:18px 0 14px;border-bottom:1px solid var(--line);font-size:14px}
+.site strong{font-family:"Noto Serif TC","Songti TC",serif;font-size:15px;margin-right:auto;letter-spacing:.04em}
+.site a{color:var(--mut);text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent}
+.site a:hover{color:var(--ink)}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--rust)}
+@media (max-width:600px){.site strong{flex-basis:100%}}
+.kicker{display:block;font-size:13px;letter-spacing:.12em;color:var(--rt);margin:44px 0 6px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.25;margin:0 0 12px}
+.lede{color:var(--mut);margin:0 0 24px;max-width:40em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 64px}
+h2{font-size:24px;margin:56px 0 12px;padding-top:16px;border-top:1px solid var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:0}
+.btn{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:9px 22px;font-weight:700;letter-spacing:.04em}
+.btn:hover{background:var(--rt);border-color:var(--rt)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{color:var(--paper)}
+.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;margin:24px 0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.slot{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.slot b{font-size:13px;letter-spacing:.08em;color:var(--mut);font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:6px}.row select{flex:1 1 100%;min-width:0;font:inherit;font-size:15px;padding:6px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:0}
+.row button{border:1px solid var(--line);background:none;color:var(--ink);padding:2px 10px;font-size:13px;white-space:nowrap}
+.row button:hover{border-color:var(--rust)}
+.slot.lock{background:var(--hi)}.slot.lock b{color:var(--rt)}
+.slot.lock .row button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pitch{font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(20px,2.6vw,26px);line-height:1.75;padding:28px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);max-width:34em}
 .pitch b{color:var(--rt)}
-ol{padding-left:22px}li{margin:4px 0}
-details{background:var(--card);border:1px solid var(--line);padding:10px 14px;margin:8px 0}
+ol{padding-left:22px;max-width:44em}li{margin:6px 0}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:8px 0}
 summary{cursor:pointer;font-weight:700;color:var(--rt)}
-textarea{width:100%;min-height:150px;font:14px/1.6 inherit;font-family:inherit;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
-.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.eds label{font-size:14px;font-weight:700;color:var(--rt)}
-.saved{list-style:none;padding:0}.saved li{background:var(--card);border:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;justify-content:space-between;align-items:start}
+textarea{width:100%;min-height:160px;font:14px/1.7 inherit;font-family:inherit;padding:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:0}
+.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:12px}
+.eds label{font-size:13px;letter-spacing:.06em;color:var(--mut)}
+.saved{list-style:none;padding:0;margin:0;max-width:none}.saved li{border-bottom:1px solid var(--line);padding:12px 0;margin:0;display:flex;gap:12px;justify-content:space-between;align-items:start}
 .saved button{border:0;background:none;color:var(--mut)}
-.note{font-size:13px;color:var(--mut)}
+.note{font-size:13.5px;color:var(--mut)}
 </style>
 </head>
 <body>
 <main class="wrap">
+<nav class="site" aria-label="網站"><strong>GIS × 文案 工具箱</strong><a href="./" aria-current="page">點子抽籤機</a><a href="library.html">接案資料庫</a><a href="feed.html">動態排序模擬室</a></nav>
+<span class="kicker">工具一｜想題目</span>
 <h1>點子抽籤機</h1>
-<p class="lede">一個案子通常是「資料 → 分析 → 成品」三段，加上「為誰做、談什麼」。先抽一組，再用下面的問題把它想成一份提案。每一格都可以自己選、單獨重抽，或按 🔒 鎖住不動。抽到不熟的方法或資料，到 <a href="library.html">📚 GIS × 文案 接案資料庫</a> 查做法。</p>
-<p><button class="btn" id="all" type="button">🎲 全部重抽</button> <button class="btn ghost" id="save" type="button">☆ 收藏這組</button></p>
+<p class="lede">一個案子通常是「資料 → 分析 → 成品」三段，加上「為誰做、談什麼」。先抽一組，再用下面的問題把它想成一份提案。每一格都可以自己選、單獨重抽，或按「鎖」固定不動。抽到不熟的方法或資料，到<a href="library.html">接案資料庫</a>查做法。</p>
+<p><button class="btn" id="all" type="button">全部重抽</button> <button class="btn ghost" id="save" type="button">收藏這組</button></p>
 <div class="gen" id="gen"></div>
 <div class="pitch" id="pitch" aria-live="polite"></div>
 <ol id="qs"></ol>
@@ -80,8 +98,8 @@ function render(){
  SL.forEach(([k,lab])=>{
   const sel=el('select',{onchange:()=>{st[k]=sel.value;render()}});sel.setAttribute('aria-label',lab);
   P[k].forEach(x=>sel.append(el('option',{value:x,textContent:x,selected:x===st[k]})));
-  const re=el('button',{type:'button',textContent:'🎲',title:'重抽這一格',onclick:()=>{draw(k);render()}});
-  const lk=el('button',{type:'button',textContent:lock[k]?'🔒':'🔓',title:lock[k]?'解鎖':'鎖住這一格',onclick:()=>{lock[k]=!lock[k];render()}});
+  const re=el('button',{type:'button',textContent:'重抽',title:'重抽這一格',onclick:()=>{draw(k);render()}});
+  const lk=el('button',{type:'button',textContent:lock[k]?'已鎖':'鎖',title:lock[k]?'解鎖':'鎖住這一格',onclick:()=>{lock[k]=!lock[k];render()}});
   lk.setAttribute('aria-pressed',!!lock[k]);
   g.append(el('div',{className:'slot'+(lock[k]?' lock':'')},[el('b',{textContent:lab}),el('div',{className:'row'},[sel,re,lk])]));
  });
@@ -93,14 +111,14 @@ function render(){
   `拿掉「${m}」，成品會不會只剩一張普通的分布圖？這一步才是你的價值。`,
   `「${o}」打開的第一眼，要讓人記住哪一句話？先寫標題，再做圖。`,
   `報價怎麼算？資料整理、分析、成品各要幾小時？`,
-  `按 🎲 換掉一格，這個案子會變好還是變普通？`];
+  `按「重抽」換掉一格，這個案子會變好還是變普通？`];
  document.getElementById('qs').replaceChildren(...qs.map(q=>el('li',{textContent:q})));
 }
 function renderSaved(){
  const ul=document.getElementById('saved');ul.replaceChildren(...saved.map((s,i)=>el('li',{},[
   el('span',{textContent:`${s.topic}｜${s.client}｜${s.data} → ${s.method} → ${s.output}`}),
   el('button',{type:'button',textContent:'✕',title:'刪除',onclick:()=>{saved.splice(i,1);persist();renderSaved()}})])));
- document.getElementById('savednote').textContent=saved.length?'':'還沒有收藏。抽到喜歡的組合，按「☆ 收藏這組」。';
+ document.getElementById('savednote').textContent=saved.length?'':'還沒有收藏。抽到喜歡的組合，按「收藏這組」。';
 }
 function renderEds(){
  document.getElementById('eds').replaceChildren(...SL.map(([k,lab])=>{const ta=el('textarea',{id:'ed-'+k,value:P[k].join('\n')});

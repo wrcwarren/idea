@@ -6,22 +6,35 @@
 <title>動態排序模擬室</title>
 <meta name="description" content="在一個虛構社群平台的動態上按讚、回覆、滑過、隱藏，看排序系統怎麼把行為變成訊號、預測與分數">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
 <style>
-:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0;--moss:#5f6b4e;--bark:#8a6e4b}
-@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f;--moss:#9aa883;--bark:#c4a57c}}
+:root{--paper:#f3ebdd;--card:#faf6ee;--line:#c9b48e;--ink:#3b2f2f;--mut:#6b5a4e;--rust:#b5651d;--rt:#8f4a12;--sand:#d9c5a0;--moss:#5f6b4e;--bark:#8a6e4b;--hi:#efe3cc}
+@media (prefers-color-scheme:dark){:root{--paper:#1f1a17;--card:#2a2320;--line:#5a4a3a;--ink:#efe6d8;--mut:#bfae98;--rust:#d98a45;--rt:#e9a86a;--sand:#4a3d2f;--moss:#9aa883;--bark:#c4a57c;--hi:#342b26}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-a{color:var(--rt)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
-h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif}
-h1{font-size:30px;margin:28px 0 2px}.lede{color:var(--mut);margin:0 0 14px;max-width:780px}
-h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 4px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--rt);text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700;letter-spacing:.01em}
+.site{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:18px 0 14px;border-bottom:1px solid var(--line);font-size:14px}
+.site strong{font-family:"Noto Serif TC","Songti TC",serif;font-size:15px;margin-right:auto;letter-spacing:.04em}
+.site a{color:var(--mut);text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent}
+.site a:hover{color:var(--ink)}
+.site a[aria-current]{color:var(--ink);border-bottom-color:var(--rust)}
+@media (max-width:600px){.site strong{flex-basis:100%}}
+.kicker{display:block;font-size:13px;letter-spacing:.12em;color:var(--rt);margin:44px 0 6px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.25;margin:0 0 12px}
+.lede{color:var(--mut);margin:0 0 24px;max-width:40em}
+.lede{max-width:780px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 64px}
+h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}
 .cols{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;gap:16px;align-items:start}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);padding:12px 14px;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);padding:16px 18px;margin-bottom:14px}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
 .seg button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .hint{font-size:12.5px;color:var(--mut);margin:0 0 6px}
 .bar{display:grid;grid-template-columns:72px 1fr 34px;gap:6px;align-items:center;font-size:13px;margin:3px 0}
 .bar i{display:block;height:8px;background:var(--sand);position:relative}
@@ -30,7 +43,7 @@ h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 4px}
 .log{font-size:12.5px;color:var(--mut);max-height:120px;overflow:auto;margin:4px 0 0;padding-left:18px}
 .btn{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--rt);background:transparent;color:var(--rt);cursor:pointer}
 .post{background:var(--card);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:transform .25s}
-.post.sel{border-color:var(--rust);box-shadow:inset 4px 0 0 var(--rust)}
+.post.sel{border-color:var(--ink);background:var(--hi)}
 .post.demote{opacity:.7}
 .ph{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
 .ph b{font-size:14px}.rank{font-family:"Noto Serif TC",serif;color:var(--rust);font-weight:700;min-width:22px}
@@ -47,10 +60,14 @@ svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:12px;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
 .guide ol,.guide ul{padding-left:20px;margin:4px 0}.guide li{margin:3px 0}
 .removed{font-size:12.5px;color:var(--mut);border:1px dashed var(--line);padding:6px 10px}
+body{font-size:15px;line-height:1.7}
+
 </style>
 </head>
 <body>
 <main class="wrap">
+<nav class="site" aria-label="網站"><strong>GIS × 文案 工具箱</strong><a href="./">點子抽籤機</a><a href="library.html">接案資料庫</a><a href="feed.html" aria-current="page">動態排序模擬室</a></nav>
+<span class="kicker">工具三｜教學示範</span>
 <h1>動態排序模擬室</h1>
 <p class="lede">這是一個虛構的社群平台「島嶼」。在下面的動態上按讚、回覆、滑過或隱藏，看排序系統怎麼把你的行為變成<b>訊號</b>，算出<b>預測</b>，再合成一個<b>分數</b>決定誰排前面。模型是自己設計的教學玩具，帳號、貼文和數字全部虛構。</p>
 
@@ -94,7 +111,7 @@ svg{width:100%;height:auto;display:block}
  <li>同溫層曲線是這個玩具模型的輸出，只示範機制，不能當成任何真實平台會造成同溫層的證據。</li>
 </ul>
 <p class="hint">想延伸閱讀：各大平台多半在自己的透明度或說明頁面，公開了排序會參考哪些類型的訊號，可以拿來和這個模型對照。</p>
-<p><a href="library.html">← 回接案資料庫</a>　<a href="./">🎲 點子抽籤機</a></p>
+<p><a href="library.html">← 回接案資料庫</a>　<a href="./">點子抽籤機</a></p>
 </div>
 </main>
 
